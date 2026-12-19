@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0f2a26">
+<title>Ezan Vakti</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Ezan Vakti">
+<style>
+:root{--bg:#0f2a26;--ink:#efe6d2;--mut:#9fb3aa;--br:#d4a94f;--line:#24453f;--card:#143632}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Georgia,"Times New Roman",serif;min-height:100vh}
+main{max-width:480px;margin:0 auto;padding:max(20px,env(safe-area-inset-top)) 18px 40px}
+.top{display:flex;gap:8px;align-items:center}
+select,button{font:inherit;font-size:15px;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px 12px}
+select{flex:1;min-width:0}
+button{cursor:pointer}
+button:focus-visible,select:focus-visible{outline:2px solid var(--br);outline-offset:2px}
+.date{margin:18px 0 0;color:var(--mut);font-size:15px}
+.next{margin:6px 0 0;font-size:22px;color:var(--mut)}
+.count{font-size:64px;line-height:1.1;letter-spacing:.01em;color:var(--br);font-variant-numeric:tabular-nums;margin:4px 0 22px}
+ul{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+li{display:flex;justify-content:space-between;align-items:baseline;padding:14px 12px;border-bottom:1px solid var(--line);border-left:3px solid transparent}
+li b{font-weight:normal;font-size:20px;font-variant-numeric:tabular-nums}
+li.on{border-left-color:var(--br);background:var(--card)}
+li.on span{color:var(--br)}
+li.past{color:var(--mut)}
+.msg{color:var(--mut);font-size:14px;margin:16px 0 0}
+.help{margin-top:26px;color:var(--mut);font-size:14px}
+.help summary{cursor:pointer;color:var(--ink)}
+.help p{margin:8px 0}
+main{padding-bottom:96px}
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+nav button{flex:1;border:0;border-radius:0;background:none;color:var(--mut);padding:14px 2px;font-size:14px}
+nav button.on{color:var(--br);box-shadow:inset 0 2px 0 var(--br)}
+section[hidden]{display:none}
+h2{font-weight:normal;font-size:24px;margin:8px 0 4px}
+.chk{width:22px;height:22px;border-radius:50%;border:2px solid var(--mut);padding:0;margin-right:12px;vertical-align:-4px;background:none}
+.chk.ok{background:var(--br);border-color:var(--br)}
+.sp{display:inline-block;width:34px}
+.card{background:var(--card);border-left:3px solid var(--br);padding:12px 14px;margin:20px 0 0}
+.card p{margin:4px 0}.card small{color:var(--mut)}
+.zbtn{display:block;width:100%;height:220px;border-radius:16px;font-size:72px;color:var(--br);font-variant-numeric:tabular-nums;margin:14px 0}
+.row{display:flex;gap:8px}.row>*{flex:1}
+.grid{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid var(--line)}
+.grid div{padding:10px 8px;border-bottom:1px solid var(--line)}
+.grid i{color:var(--mut);font-style:normal;font-size:13px;margin-right:6px}
+.ev{display:flex;justify-content:space-between;gap:10px;padding:12px 4px;border-bottom:1px solid var(--line)}
+.ev small{display:block;color:var(--mut)}
+.big{font-size:34px;color:var(--br);margin:6px 0;text-align:center}
+.ok2{color:var(--br)}
+details.g{border-bottom:1px solid var(--line)}
+details.g summary{padding:14px 4px;cursor:pointer;font-size:18px}
+.b{padding:0 4px 14px}.b p{margin:8px 0}
+.b ol{list-style:decimal;padding:0 0 0 22px;border:0;margin:8px 0}
+.b li{display:list-item;border:0;padding:3px 0;background:none}
+.ar{color:var(--br);margin:2px 0 0!important}
+.mean{color:var(--mut);font-size:15px;margin:2px 0 14px!important}
+.df{margin:0 0 16px}.df b{font-weight:normal;display:block;margin-bottom:2px}
+.df p{margin:2px 0;font-size:15px;color:var(--mut)}.df p.me{color:var(--br)}
+#dis{position:fixed;inset:0;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:20px;z-index:10}
+#dis[hidden]{display:none}
+.dbox{max-width:340px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px;font-size:14px;line-height:1.5}
+.dbox p{margin:0 0 10px}.dbox button{width:100%;color:var(--br)}
+.hd{display:flex;align-items:center;gap:10px;margin:0 0 14px;font-size:21px}
+.hd svg{width:36px;height:36px;display:block}
+.hd b{font-weight:normal;letter-spacing:.01em}
+</style>
+</head>
+<body>
+<main>
+  <section id="p-vakit">
+  <div class="hd"><span id="logo"></span><b>Ezan Vakti</b></div>
+  <div class="top">
+    <select id="city" aria-label="Şehir"></select>
+    <button id="gps" type="button">Konumumu bul</button>
+  </div>
+  <button id="inst" type="button" hidden style="width:100%;margin-top:12px;color:var(--br)">Ana ekrana ekle</button>
+  <p class="msg" id="instmsg" hidden></p>
+  <p class="date" id="date"></p>
+  <p class="next" id="next"></p>
+  <div class="count" id="count">--:--:--</div>
+  <ul id="list"></ul>
+  <p class="msg" id="msg"></p>
+  <details class="help">
+    <summary>Yardım ve ayarlar</summary>
+    <p>Bu sayfa vakitleri telefonda hesaplar, internet gerekmez. Dosyayı telefona kaydedip dosya yöneticisinden açın.</p>
+    <p>Siteye yüklediyseniz bir kez açın, sonra tarayıcı menüsünden "Ana ekrana ekle" deyin.</p>
+    <p>Vakitler Diyanet yöntemine yakın hesaplanır; takvimdekinden 1-2 dakika fark çıkabilir.</p>
+    <p><label>İkindi vakti: <select id="asr"><option value="1">Standart (Diyanet)</option><option value="2">Hanefî (geç ikindi)</option></select></label></p>
+  <p><button id="dopen" type="button">Sorumluluk reddi</button></p>
+  </details>
+  <div class="card" id="quote"></div>
+  </section>
+
+  <section id="p-kible" hidden>
+    <h2>Kıble yönü</h2>
+    <svg viewBox="0 0 200 200" style="width:100%;max-width:300px;display:block;margin:12px auto" aria-hidden="true">
+      <circle cx="100" cy="102" r="84" fill="none" stroke="#24453f" stroke-width="2"/>
+      <polygon points="100,0 93,13 107,13" fill="#efe6d2"/>
+      <g id="arr"><polygon points="100,28 87,56 113,56" fill="#d4a94f"/><line x1="100" y1="56" x2="100" y2="130" stroke="#d4a94f" stroke-width="7"/><circle cx="100" cy="102" r="7" fill="#efe6d2"/></g>
+    </svg>
+    <p class="big" id="kb"></p>
+    <p class="msg" id="kd" style="text-align:center"></p>
+    <button id="kstart" type="button" style="width:100%;margin-top:12px">Pusulayı başlat</button>
+    <p class="msg" id="kmsg">Telefonu yere paralel tut. Ok yukarıyı gösterince telefonun üstü kıbleye bakar. Metal ve mıknatıstan uzak dur.</p>
+  </section>
+
+  <section id="p-zikir" hidden>
+    <h2>Zikirmatik</h2>
+    <div class="row"><select id="zt" aria-label="Hedef"><option value="33">Hedef 33</option><option value="99">Hedef 99</option><option value="100">Hedef 100</option><option value="0">Sınırsız</option></select><button id="zr" type="button">Sıfırla</button></div>
+    <button class="zbtn" id="zb" type="button" aria-label="Say">0</button>
+    <p class="msg" id="zi"></p>
+  </section>
+
+  <section id="p-gunler" hidden>
+    <h2>Dini günler ve kandiller</h2>
+    <div id="ev"></div>
+    <p class="msg">Tarihler hicri takvimden hesaplanır. Diyanet takvimiyle 1 gün fark olabilir. Kandiller belirtilen günün akşamıdır.</p>
+  </section>
+
+  <section id="p-rehber" hidden>
+    <h2>Rehber</h2>
+    <select id="mz" aria-label="Mezhep" style="width:100%"></select>
+    <p class="msg">Kısa özet bilgilerdir. Kesin hüküm için ilmihal veya bir din görevlisine danış.</p>
+    <div id="guide"></div>
+  </section>
+  <div id="dis" hidden><div class="dbox" role="dialog" aria-label="Sorumluluk reddi">
+    <p><b>Sorumluluk reddi</b></p>
+    <p>Bu uygulama bilgilendirme amaçlıdır. Vakitler konumuna göre hesaplanır ve Diyanet takviminden birkaç dakika sapabilir; resmî takvimi esas al.</p>
+    <p>Dini bilgiler kısa özettir. Kesin hüküm için ilmihale veya yetkili bir din görevlisine danış. Kıble pusulası yaklaşıktır.</p>
+    <p>Kullanımdan doğan sonuçlardan geliştirici sorumlu değildir.</p>
+    <button id="dok" type="button">Anladım</button>
+  </div></div>
+  <nav>
+    <button data-t="vakit" class="on" type="button">Vakit</button>
+    <button data-t="kible" type="button">Kıble</button>
+    <button data-t="zikir" type="button">Zikir</button>
+    <button data-t="gunler" type="button">Günler</button>
+    <button data-t="rehber" type="button">Rehber</button>
+  </nav>
+</main>
+<script>
+const CITIES="Adana,37.00,35.32;Adıyaman,37.76,38.28;Afyonkarahisar,38.76,30.54;Ağrı,39.72,43.05;Aksaray,38.37,34.03;Amasya,40.65,35.83;Ankara,39.93,32.86;Antalya,36.90,30.70;Ardahan,41.11,42.70;Artvin,41.18,41.82;Aydın,37.85,27.84;Balıkesir,39.65,27.89;Bartın,41.64,32.34;Batman,37.88,41.13;Bayburt,40.26,40.23;Bilecik,40.14,29.98;Bingöl,38.88,40.50;Bitlis,38.40,42.11;Bolu,40.74,31.61;Burdur,37.72,30.29;Bursa,40.19,29.06;Çanakkale,40.15,26.41;Çankırı,40.60,33.62;Çorum,40.55,34.95;Denizli,37.78,29.09;Diyarbakır,37.91,40.24;Düzce,40.84,31.16;Edirne,41.68,26.56;Elazığ,38.67,39.22;Erzincan,39.75,39.49;Erzurum,39.90,41.27;Eskişehir,39.78,30.52;Gaziantep,37.07,37.38;Giresun,40.91,38.39;Gümüşhane,40.46,39.48;Hakkari,37.58,43.74;Hatay,36.40,36.35;Iğdır,39.92,44.04;Isparta,37.76,30.55;İstanbul,41.01,28.98;İzmir,38.42,27.14;Kahramanmaraş,37.58,36.94;Karabük,41.20,32.63;Karaman,37.18,33.22;Kars,40.60,43.10;Kastamonu,41.38,33.78;Kayseri,38.72,35.49;Kırıkkale,39.85,33.52;Kırklareli,41.74,27.23;Kırşehir,39.15,34.17;Kilis,36.72,37.12;Kocaeli,40.77,29.92;Konya,37.87,32.48;Kütahya,39.42,29.98;Malatya,38.35,38.31;Manisa,38.61,27.43;Mardin,37.31,40.74;Mersin,36.80,34.64;Muğla,37.22,28.36;Muş,38.74,41.49;Nevşehir,38.62,34.71;Niğde,37.97,34.68;Ordu,40.98,37.88;Osmaniye,37.07,36.25;Rize,41.02,40.52;Sakarya,40.69,30.44;Samsun,41.29,36.33;Siirt,37.93,41.94;Sinop,42.03,35.15;Sivas,39.75,37.02;Şanlıurfa,37.16,38.79;Şırnak,37.52,42.46;Tekirdağ,40.98,27.51;Tokat,40.31,36.55;Trabzon,41.00,39.72;Tunceli,39.11,39.55;Uşak,38.68,29.41;Van,38.49,43.38;Yalova,40.65,29.27;Yozgat,39.82,34.81;Zonguldak,41.45,31.80"
+ .split(";").map(s=>{const a=s.split(",");return{n:a[0],lat:+a[1],lng:+a[2]}});
+const NAMES=["İmsak","Güneş","Öğle","İkindi","Akşam","Yatsı"];
+let ASRF=1;
+const TUNE=[0,-7,5,4,7,0]; // dakika ayarı (Diyanet'e yakın)
+const $=id=>document.getElementById(id);
+let loc=CITIES.find(c=>c.n==="İstanbul");
+
+try{const s=JSON.parse(localStorage.getItem("ezan-loc"));if(s&&isFinite(s.lat)&&isFinite(s.lng))loc=s}catch(e){}
+
+function calc(d,lat,lng){
+  const R=Math.PI/180,tz=-d.getTimezoneOffset()/60;
+  const jd=Date.UTC(d.getFullYear(),d.getMonth(),d.getDate(),12)/864e5+2440587.5;
+  const D=jd-2451545,g=(357.529+.98560028*D)*R,q=280.459+.98564736*D;
+  const L=(q+1.915*Math.sin(g)+.02*Math.sin(2*g))*R,e=(23.439-3.6e-7*D)*R;
+  let RA=Math.atan2(Math.cos(e)*Math.sin(L),Math.cos(L))/R/15;RA=((RA%24)+24)%24;
+  let eqt=((q/15%24)+24)%24-RA;if(eqt>12)eqt-=24;if(eqt<-12)eqt+=24;
+  const dec=Math.asin(Math.sin(e)*Math.sin(L)),la=lat*R;
+  const noon=12+tz-lng/15-eqt;
+  const H=h=>{const c=(Math.sin(h*R)-Math.sin(la)*Math.sin(dec))/(Math.cos(la)*Math.cos(dec));return Math.abs(c)>1?NaN:Math.acos(c)/R/15};
+  const asr=Math.atan(1/(ASRF+Math.tan(Math.abs(la-dec))))/R;
+  const t=[noon-H(-18),noon-H(-.833),noon,noon+H(asr),noon+H(-.833),noon+H(-17)];
+  const day0=new Date(d.getFullYear(),d.getMonth(),d.getDate()).getTime();
+  return t.map((h,i)=>isNaN(h)?NaN:day0+Math.round(h*60+TUNE[i])*60000);
+}
+const hm=ms=>isNaN(ms)?"--:--":new Date(ms).toLocaleTimeString("tr-TR",{hour:"2-digit",minute:"2-digit",hour12:false});
+const p2=n=>String(n).padStart(2,"0");
+
+let times=[],tomorrowFirst=NaN,dayKey="";
+function load(){
+  const now=new Date();
+  dayKey=now.toDateString();
+  times=calc(now,loc.lat,loc.lng);
+  const tm=new Date(now.getFullYear(),now.getMonth(),now.getDate()+1);
+  tomorrowFirst=calc(tm,loc.lat,loc.lng)[0];
+  let h=now.toLocaleDateString("tr-TR",{day:"numeric",month:"long",year:"numeric",weekday:"long"});
+  try{h+=" · "+new Intl.DateTimeFormat("tr-TR-u-ca-islamic-umalqura",{day:"numeric",month:"long",year:"numeric"}).format(now)}catch(e){}
+  $("date").textContent=h;
+  $("msg").textContent=times.some(isNaN)?"Bu konumda bazı vakitler hesaplanamadı (kutup bölgesi).":loc.n+" için hesaplandı.";
+  const dn=ls.get(dkey(),[]);
+  $("list").innerHTML=NAMES.map((n,i)=>`<li id="r${i}"><span>${i===1?'<i class="sp"></i>':`<button class="chk${dn[i]?" ok":""}" data-i="${i}" aria-label="${n} namazı kılındı"></button>`}${n}</span><b>${hm(times[i])}</b></li>`).join("");
+  trk();quote();
+  tick();
+}
+function tick(){
+  const now=new Date();
+  if(now.toDateString()!==dayKey){load();return}
+  const t=+now;
+  let k=times.findIndex(x=>x>t),target,label;
+  if(k<0){target=tomorrowFirst;label=NAMES[0]}else{target=times[k];label=NAMES[k]}
+  $("next").textContent=label+" vaktine kalan";
+  const s=Math.max(0,Math.floor((target-t)/1000));
+  $("count").textContent=p2(Math.floor(s/3600))+":"+p2(Math.floor(s%3600/60))+":"+p2(s%60);
+  NAMES.forEach((_,i)=>{const r=$("r"+i);if(r)r.className=i===k?"on":(times[i]<=t?"past":"")});
+}
+
+const sel=$("city");
+sel.innerHTML=CITIES.map((c,i)=>`<option value="${i}">${c.n}</option>`).join("")+`<option value="gps">Konumum</option>`;
+function syncSel(){const i=CITIES.findIndex(c=>c.n===loc.n);sel.value=i>=0?i:"gps"}
+sel.onchange=()=>{
+  if(sel.value==="gps"){$("gps").click();return}
+  loc=CITIES[+sel.value];save();load();
+};
+$("gps").onclick=()=>{
+  if(!navigator.geolocation){$("msg").textContent="Bu tarayıcı konum desteklemiyor, listeden şehir seçin.";return}
+  $("msg").textContent="Konum alınıyor…";
+  navigator.geolocation.getCurrentPosition(p=>{
+    loc={n:"Konumum",lat:p.coords.latitude,lng:p.coords.longitude};
+    save();syncSel();load();
+  },()=>{$("msg").textContent="Konuma izin verilmedi. Listeden şehir seçin.";syncSel()},{timeout:15000,maximumAge:3600000});
+};
+function save(){try{localStorage.setItem("ezan-loc",JSON.stringify(loc))}catch(e){}}
+const ls={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+function dkey(){const n=new Date();return"n-"+n.getFullYear()+"-"+n.getMonth()+"-"+n.getDate()}
+function trk(){const d=ls.get(dkey(),[]);$("trk").textContent="Bugün kılınan: "+[0,2,3,4,5].filter(i=>d[i]).length+"/5"}
+$("list").insertAdjacentHTML("afterend",'<p class="msg ok2" id="trk"></p>');
+$("list").onclick=e=>{const b=e.target.closest(".chk");if(!b)return;const i=+b.dataset.i,d=ls.get(dkey(),[]);d[i]=d[i]?0:1;ls.set(dkey(),d);b.classList.toggle("ok",!!d[i]);trk()};
+
+// Günün duası ve hadisi
+const DUA=[["Rabbenâ âtinâ fi'd-dünyâ haseneten ve fi'l-âhirati haseneten ve kınâ azâbe'n-nâr.","Rabbimiz! Bize dünyada da iyilik ver, ahirette de iyilik ver ve bizi ateş azabından koru.","Bakara, 201"],["Rabbi zidnî ılmâ.","Rabbim! İlmimi artır.","Tâhâ, 114"],["Rabbişrah lî sadrî ve yessir lî emrî.","Rabbim! Göğsümü genişlet ve işimi kolaylaştır.","Tâhâ, 25-26"],["Hasbünallâhü ve ni'me'l-vekîl.","Allah bize yeter, O ne güzel vekildir.","Âl-i İmrân, 173"],["Rabbenâ zalemnâ enfüsenâ ve in lem tagfir lenâ ve terhamnâ le-nekûnenne mine'l-hâsirîn.","Rabbimiz! Kendimize zulmettik. Bizi bağışlamaz ve bize acımazsan kesinlikle hüsrana uğrayanlardan oluruz.","A'râf, 23"],["Rabbenâ lâ tüâhiznâ in nesînâ ev ahta'nâ.","Rabbimiz! Unutur ya da yanılırsak bizi sorumlu tutma.","Bakara, 286"],["Rabbi innî limâ enzelte ileyye min hayrin fakîr.","Rabbim! Bana indireceğin her hayra muhtacım.","Kasas, 24"]];
+const HAD=[["Ameller niyetlere göredir.","Buhârî"],["Kolaylaştırın, zorlaştırmayın; müjdeleyin, nefret ettirmeyin.","Buhârî"],["Sizin en hayırlınız Kur'an'ı öğrenen ve öğretendir.","Buhârî"],["Temizlik imanın yarısıdır.","Müslim"],["Din kardeşine güler yüzle bakman sadakadır.","Tirmizî"],["Müslüman, dilinden ve elinden insanların emin olduğu kimsedir.","Buhârî"],["Kendiniz için istediğinizi kardeşiniz için de istemedikçe iman etmiş olmazsınız.","Buhârî"]];
+function quote(){const n=new Date(),dy=Math.floor((n-new Date(n.getFullYear(),0,0))/864e5),a=DUA[dy%DUA.length],h=HAD[dy%HAD.length];
+  $("quote").innerHTML=`<small>Günün duası</small><p>${a[0]}</p><p>${a[1]}</p><small>${a[2]}</small><p style="margin-top:16px"><small>Günün hadisi (anlamı)</small></p><p>${h[0]}</p><small>${h[1]}</small>`}
+
+// Kıble
+const KA={lat:21.4225,lng:39.8262};let HD=null,cOn=false;
+function qb(){const r=Math.PI/180,f1=loc.lat*r,f2=KA.lat*r,dl=(KA.lng-loc.lng)*r;return(Math.atan2(Math.sin(dl)*Math.cos(f2),Math.cos(f1)*Math.sin(f2)-Math.sin(f1)*Math.cos(f2)*Math.cos(dl))/r+360)%360}
+function qd(){const r=Math.PI/180,a=Math.sin((KA.lat-loc.lat)*r/2)**2+Math.cos(loc.lat*r)*Math.cos(KA.lat*r)*Math.sin((KA.lng-loc.lng)*r/2)**2;return 12742*Math.asin(Math.sqrt(a))}
+function kdraw(){const b=qb();$("kd").textContent=loc.n+" - Kâbe'ye "+Math.round(qd()).toLocaleString("tr-TR")+" km";
+  if(HD==null){$("kb").textContent="Kuzeyden "+Math.round(b)+"°";$("arr").setAttribute("transform","rotate("+b+" 100 102)");return}
+  const r=(b-HD+360)%360;$("arr").setAttribute("transform","rotate("+r+" 100 102)");
+  const ok=r<5||r>355;$("kb").textContent=ok?"Kıble yönündesin":Math.round(b)+"°";$("kb").style.color=ok?"#8fd19e":""}
+function onOri(e){let h;if(e.webkitCompassHeading!=null)h=e.webkitCompassHeading;else if(e.alpha!=null&&(e.absolute||e.type==="deviceorientationabsolute"))h=360-e.alpha;else return;HD=h;kdraw()}
+$("kstart").onclick=async()=>{
+  try{if(window.DeviceOrientationEvent&&DeviceOrientationEvent.requestPermission&&await DeviceOrientationEvent.requestPermission()!=="granted"){$("kmsg").textContent="Sensör izni verilmedi. Üstteki derece kuzeyden saat yönüdür.";return}
+  if(!cOn){addEventListener("deviceorientationabsolute",onOri,true);addEventListener("deviceorientation",onOri,true);cOn=true}
+  $("kmsg").textContent="Pusula açık. Sayı değişmiyorsa telefonu 8 çizer gibi sallayıp kalibre et.";
+  }catch(e){$("kmsg").textContent="Bu cihazda pusula sensörü kullanılamadı. Üstteki derece kuzeyden saat yönüdür."}};
+
+// Zikirmatik
+const Z=Object.assign({n:0,t:33,tur:0,top:0},ls.get("ezan-zikir",{}));
+function zdraw(){$("zb").textContent=Z.n;$("zt").value=Z.t;$("zi").textContent="Tur: "+Z.tur+" - Toplam: "+Z.top;ls.set("ezan-zikir",Z)}
+$("zb").onclick=()=>{Z.n++;Z.top++;if(Z.t&&Z.n>=Z.t){Z.n=0;Z.tur++;if(navigator.vibrate)navigator.vibrate([150,80,150])}else if(navigator.vibrate)navigator.vibrate(15);zdraw()};
+$("zt").onchange=()=>{Z.t=+$("zt").value;Z.n=0;zdraw()};
+$("zr").onclick=()=>{if(confirm("Sayaç sıfırlansın mı?")){Z.n=Z.tur=Z.top=0;zdraw()}};
+
+// Dini günler
+const EV=[[1,1,"Hicri yılbaşı"],[1,10,"Aşure günü"],[3,12,"Mevlid Kandili",1],[7,1,"Üç aylar başlangıcı"],[7,"R","Regaip Kandili",1],[7,26,"Miraç Kandili",1],[8,14,"Berat Kandili",1],[9,1,"Ramazan başlangıcı"],[9,26,"Kadir Gecesi",1],[10,1,"Ramazan Bayramı"],[12,9,"Arefe"],[12,10,"Kurban Bayramı"]];
+function days(){
+  let f;try{f=new Intl.DateTimeFormat("en-u-ca-islamic-umalqura",{day:"numeric",month:"numeric"})}catch(e){$("ev").textContent="Bu tarayıcı hicri takvimi desteklemiyor.";return}
+  const t=new Date(),out=[];
+  for(let i=0;i<400;i++){const d=new Date(t.getFullYear(),t.getMonth(),t.getDate()+i,12),p=f.formatToParts(d),dd=+p.find(x=>x.type==="day").value,mm=+p.find(x=>x.type==="month").value;
+    EV.forEach(e=>{if(e[0]!==mm)return;if(e[1]==="R"?(d.getDay()===4&&dd<=7):e[1]===dd)out.push({d,i,n:e[2],k:e[3]})})}
+  $("ev").innerHTML=out.slice(0,8).map(o=>`<div class="ev"><span>${o.n}<small>${o.d.toLocaleDateString("tr-TR",{day:"numeric",month:"long",weekday:"long"})}${o.k?" akşamı":""}</small></span><span class="ok2">${o.i===0?"Bugün":o.i===1?"Yarın":o.i+" gün"}</span></div>`).join("")}
+
+// Esmaül Hüsna
+const ESMA="Allah,Er-Rahmân,Er-Rahîm,El-Melik,El-Kuddûs,Es-Selâm,El-Mü'min,El-Müheymin,El-Azîz,El-Cebbâr,El-Mütekebbir,El-Hâlık,El-Bâri,El-Musavvir,El-Gaffâr,El-Kahhâr,El-Vehhâb,Er-Razzâk,El-Fettâh,El-Alîm,El-Kâbıd,El-Bâsıt,El-Hâfıd,Er-Râfi,El-Muîz,El-Müzil,Es-Semî,El-Basîr,El-Hakem,El-Adl,El-Latîf,El-Habîr,El-Halîm,El-Azîm,El-Gafûr,Eş-Şekûr,El-Aliyy,El-Kebîr,El-Hafîz,El-Mukît,El-Hasîb,El-Celîl,El-Kerîm,Er-Rakîb,El-Mücîb,El-Vâsi,El-Hakîm,El-Vedûd,El-Mecîd,El-Bâis,Eş-Şehîd,El-Hakk,El-Vekîl,El-Kavî,El-Metîn,El-Velî,El-Hamîd,El-Muhsî,El-Mübdi,El-Muîd,El-Muhyî,El-Mümît,El-Hayy,El-Kayyûm,El-Vâcid,El-Mâcid,El-Vâhid,Es-Samed,El-Kâdir,El-Muktedir,El-Mukaddim,El-Muahhir,El-Evvel,El-Âhir,Ez-Zâhir,El-Bâtın,El-Vâlî,El-Müteâlî,El-Berr,Et-Tevvâb,El-Müntekim,El-Afüvv,Er-Raûf,Mâlikü'l-Mülk,Zü'l-Celâli ve'l-İkrâm,El-Muksit,El-Câmi,El-Ganiyy,El-Mugnî,El-Mânî,Ed-Dârr,En-Nâfi,En-Nûr,El-Hâdî,El-Bedî,El-Bâkî,El-Vâris,Er-Reşîd,Es-Sabûr".split(",").map((n,i)=>`<div><i>${i+1}</i>${n}</div>`).join("");
+
+// Rehber
+const MZ=["Hanefî","Şâfiî","Mâlikî","Hanbelî"];let MZI=+ls.get("ezan-mz",0)||0;
+ASRF=+ls.get("ezan-asr",1)||1;$("asr").value=ASRF;
+$("asr").onchange=()=>{ASRF=+$("asr").value;ls.set("ezan-asr",ASRF);load()};
+$("mz").innerHTML=MZ.map((m,i)=>`<option value="${i}">Mezhebim: ${m}</option>`).join("");$("mz").value=MZI;
+$("mz").onchange=()=>{MZI=+$("mz").value;ls.set("ezan-mz",MZI);drawDiff()};
+const DIFF=[
+["İkindi vakti","Gölge eşyanın iki katı olunca (İmâmeyn'e göre bir katı)","Gölge eşyanın bir katı olunca","Gölge eşyanın bir katı olunca","Gölge eşyanın bir katı olunca"],
+["Niyet","Namazın şartı, kalpte yeter","Namazın rüknü, tekbirle birlikte kalpte","Farz, kalpte","Şart, kalpte"],
+["Ellerin bağlanması","Erkek göbek altı, kadın göğüs üstü","Göğüs altı","Kolları salıvermek (sedl) esas, bağlamak da câiz","Göbek altı (göğüs altı da câiz)"],
+["İmam arkasında Fâtiha","Okunmaz, imamın okuması yeter","Her rekâtta okunur","Sessiz namazlarda okunur","Sessiz namazlarda okunur"],
+["Sabah namazında kunut","Okunmaz (vitirde okunur)","Sabahın 2. rekâtında okunur","Sabahta okunması müstehap","Sadece vitirde"],
+["Vitir namazı","Vacip, 3 rekât","Sünnet, 1 ile 11 rekât arası","Sünnet, 1 rekât (öncesinde 2 rekât şef')","Sünnet"],
+["Teravih","20 rekât","20 rekât","20 rekât (Medine'de 36 da kılınmış)","20 rekât"],
+["Abdestin farzları","4: yüz, kollar, başın dörtte biri, ayaklar","6: niyet, yüz, kollar, başın bir kısmı, ayaklar, tertip","Niyet, yüz, kollar, başın tamamı, ayaklar, ovma, ara vermeden yapma","Yüz (ağız ve burun dahil), kollar, başın tamamı, ayaklar, tertip, ara vermeden yapma"],
+["Kan akmasının abdeste etkisi","Bozar (akıp yerinden ötesine geçerse)","Bozmaz","Bozmaz","Çok akarsa bozar"],
+["Kadına dokunmak","Abdesti bozmaz","Bozar (mahrem değilse)","Şehvetle dokunmak bozar","Şehvetle dokunmak bozar"],
+["Sefer mesafesi ve kalma süresi","Yaklaşık 90 km; 15 gün kalma niyeti ile mukim olunur","Yaklaşık 82 km; 4 gün kalma niyeti","Yaklaşık 81 km; 4 gün kalma niyeti","Yaklaşık 81 km; 4 gün kalma niyeti"]];
+function drawDiff(){$("diff").innerHTML=DIFF.map(r=>`<div class="df"><b>${r[0]}</b>${MZ.map((m,i)=>`<p class="${i===MZI?"me":""}">${m}: ${r[i+1]}</p>`).join("")}</div>`).join("")}
+const det=(t,b)=>`<details class="g"><summary>${t}</summary><div class="b">${b}</div></details>`;
+const ol=a=>"<ol>"+a.map(x=>`<li>${x}</li>`).join("")+"</ol>";
+const du=(t,a,m)=>`<p>${t}</p><p class="ar">${a}</p><p class="mean">${m}</p>`;
+const dua=a=>a.map(x=>du(x[0],x[1],x[2])).join("");
+$("guide").innerHTML=
+det("Mezhep farkları",'<p>Seçtiğin mezhep renkli görünür.</p><div id="diff"></div>')+
+det("Abdest nasıl alınır",ol(["Niyet et, Bismillâhirrahmânirrahîm de.","Elleri bileklere kadar 3 kere yıka.","Ağza 3 kere su ver, çalkala.","Burna 3 kere su çek, temizle.","Yüzü 3 kere yıka.","Önce sağ, sonra sol kolu dirseklerle birlikte 3'er kere yıka.","Islak elle başı bir kere mesh et (en az dörtte biri).","Kulakları ve boynu mesh et.","Önce sağ, sonra sol ayağı topuklarla birlikte, parmak aralarını ovarak 3'er kere yıka."])+
+ du("Abdest sonrası dua","Eşhedü en lâ ilâhe illallâh ve eşhedü enne Muhammeden abdühû ve resûlüh. Allâhümmec'alnî minet tevvâbîne vec'alnî minel mütetahhirîn.","Şahitlik ederim ki Allah'tan başka ilah yoktur ve Muhammed O'nun kulu ve elçisidir. Allah'ım, beni tövbe edenlerden ve temizlenenlerden eyle.")+
+ "<p>Abdesti bozanlar (Hanefî): ön ve arka yoldan bir şey çıkması, vücuttan akıp yerinden ötesine geçen kan veya irin, ağız dolusu kusmak, yatarak veya dayanarak uyumak, bayılmak, namazda kahkaha ile gülmek.</p>")+
+det("Gusül ve teyemmüm","<p><b>Gusül (boy abdesti)</b> cünüplük, hayız ve nifas bitiminde gerekir. Hanefî'de farzları 3: ağza su vermek, burna su çekmek, bütün vücudu yıkamak. Şâfiî'de 2: niyet ve bütün vücudu yıkamak. Sünneti: önce abdest alıp sonra vücudu üç kere yıkamak.</p><p><b>Teyemmüm</b> su bulunmadığında veya kullanılamadığında yapılır: temiz toprak türünden bir şeye niyet ederek eller vurulur, yüz mesh edilir; eller ikinci kez vurulur, kollar dirseklerle birlikte mesh edilir.</p>")+
+det("Namaz nasıl kılınır (2 rekât)",ol(["Kıbleye dön, kılacağın namaza niyet et.","İftitah tekbiri: Allâhü ekber (eller kulak hizasında).","Kıyam: eller bağlanır. Sübhâneke, Eûzü-Besmele, Fâtiha, bir sûre okunur.","Rükû: Allâhü ekber diyerek eğil, 3 kere Sübhâne rabbiyel azîm de.","Kavme: Semiallâhü limen hamideh diyerek doğrul, Rabbenâ leke'l-hamd de.","Secde: Allâhü ekber diyerek secdeye var, 3 kere Sübhâne rabbiyel a'lâ de.","Kısa otur (celse), tekbirle ikinci secdeye git, aynı tesbihi oku.","Tekbirle kalk. İkinci rekâtta Besmele, Fâtiha, sûre, rükû ve secdeler aynı yapılır.","İkinci secdeden sonra otur: Ettehiyyâtü, Allâhümme salli, Allâhümme bârik, Rabbenâ duaları.","Sağa ve sola selam ver: Esselâmü aleyküm ve rahmetullâh."])+
+ "<p>3 ve 4 rekâtlı namazlarda ilk oturuşta yalnız Ettehiyyâtü okunur. Farz namazların 3. ve 4. rekâtlarında yalnız Fâtiha okunur (Hanefî).</p><p>Namazı bozanlar: konuşmak, yemek-içmek, kıbleden dönmek, abdestin bozulması, kahkaha ile gülmek, ameli kesir (çok hareket).</p>")+
+det("Rekât sayıları","<p>Sabah: 2 sünnet, 2 farz<br>Öğle: 4 sünnet, 4 farz, 2 sünnet<br>İkindi: 4 sünnet, 4 farz<br>Akşam: 3 farz, 2 sünnet<br>Yatsı: 4 sünnet, 4 farz, 2 sünnet, 3 vitir<br>Cuma: 4 sünnet, 2 farz, 4 sünnet, 2 sünnet<br>Teravih: 20 rekât (Ramazan, yatsıdan sonra)</p><p>Bayram namazı: 2 rekât, fazladan tekbirlerle, sonra hutbe.<br>Cenaze namazı: ayakta 4 tekbir, rükû ve secde yok. 1. tekbirden sonra Sübhâneke, 2.'den sonra Allâhümme salli ve bârik, 3.'den sonra cenaze duası, 4.'den sonra selam.</p>")+
+det("Namazda okunan sûre ve dualar",dua([
+["Sübhâneke","Sübhânekellâhümme ve bihamdik, ve tebârekesmük, ve teâlâ ceddük, ve lâ ilâhe gayruk.","Allah'ım, seni överek tesbih ederim. Adın mübarektir, şanın yücedir, senden başka ilah yoktur."],
+["Eûzü-Besmele","Eûzü billâhi mineşşeytânirracîm. Bismillâhirrahmânirrahîm.","Kovulmuş şeytandan Allah'a sığınırım. Rahman ve Rahim olan Allah'ın adıyla."],
+["Fâtiha","Elhamdü lillâhi rabbil'âlemîn. Errahmânirrahîm. Mâliki yevmiddîn. İyyâke na'büdü ve iyyâke neste'în. İhdinessırâtal müstakîm. Sırâtallezîne en'amte aleyhim gayril magdûbi aleyhim ve leddâllîn. Âmîn.","Hamd, âlemlerin Rabbi Allah'a mahsustur. O Rahman ve Rahim'dir, din gününün sahibidir. Yalnız sana kulluk eder, yalnız senden yardım dileriz. Bizi doğru yola ilet; nimet verdiklerinin yoluna, gazaba uğrayanların ve sapıtanların yoluna değil."],
+["İhlâs sûresi","Kul hüvallâhü ehad. Allâhüssamed. Lem yelid ve lem yûled. Ve lem yekün lehû küfüven ehad.","De ki: O Allah birdir. Allah sameddir. Doğurmamış ve doğurulmamıştır. Hiçbir şey O'na denk değildir."],
+["Kevser sûresi","İnnâ a'taynâkel kevser. Fesalli lirabbike venhar. İnne şânieke hüvel ebter.","Biz sana Kevser'i verdik. Öyleyse Rabbin için namaz kıl ve kurban kes. Asıl soyu kesik olan, sana kin duyandır."],
+["Fîl sûresi","Elem tera keyfe fe'ale rabbüke bi ashâbil fîl. Elem yec'al keydehüm fî tadlîl. Ve ersele aleyhim tayran ebâbîl. Termîhim bihicâratin min siccîl. Fece'alehüm ke'asfin me'kûl.","Rabbinin fil sahiplerine ne yaptığını görmedin mi? Tuzaklarını boşa çıkarmadı mı? Üzerlerine sürü sürü kuşlar gönderdi; onlara pişmiş çamurdan taşlar atıyorlardı. Böylece onları yenik ekin gibi yaptı."],
+["Ettehiyyâtü","Ettehıyyâtü lillâhi vessalevâtü vettayyibât. Esselâmü aleyke eyyühen nebiyyü ve rahmetullâhi ve berekâtüh. Esselâmü aleynâ ve alâ ibâdillâhis sâlihîn. Eşhedü en lâ ilâhe illallâh ve eşhedü enne Muhammeden abdühû ve resûlüh.","Dil, beden ve mal ile yapılan bütün ibadetler Allah'a aittir. Ey Peygamber, selam, Allah'ın rahmeti ve bereketi senin üzerine olsun. Selam bizim ve Allah'ın salih kulları üzerine olsun. Allah'tan başka ilah olmadığına, Muhammed'in O'nun kulu ve elçisi olduğuna şahitlik ederim."],
+["Allâhümme salli","Allâhümme salli alâ Muhammedin ve alâ âli Muhammed, kemâ sallayte alâ İbrâhîme ve alâ âli İbrâhîm, inneke hamîdün mecîd.","Allah'ım, İbrahim'e ve ailesine rahmet ettiğin gibi Muhammed'e ve ailesine de rahmet et. Sen övülmeye layıksın, şanı yücesin."],
+["Allâhümme bârik","Allâhümme bârik alâ Muhammedin ve alâ âli Muhammed, kemâ bârekte alâ İbrâhîme ve alâ âli İbrâhîm, inneke hamîdün mecîd.","Allah'ım, İbrahim'e ve ailesine bereket verdiğin gibi Muhammed'e ve ailesine de bereket ver."],
+["Rabbenâ duaları","Rabbenâ âtinâ fiddünyâ haseneten ve fil âhırati haseneten ve kınâ azâbennâr. Rabbenağfir lî ve li vâlideyye ve lil mü'minîne yevme yekûmül hısâb.","Rabbimiz, bize dünyada da ahirette de iyilik ver, bizi ateş azabından koru. Rabbimiz, hesap günü beni, anne babamı ve müminleri bağışla."],
+["Kunut duası (vitirde)","Allâhümme innâ nesteînüke ve nestağfirüke ve nestehdîk, ve nü'minü bike ve netûbü ileyk, ve netevekkelü aleyk, ve nüsnî aleykel hayra küllehû neşkürüke ve lâ nekfürük, ve nahleu ve netrükü men yefcürük. Allâhümme iyyâke na'büdü ve leke nüsallî ve nescüdü ve ileyke nes'â ve nahfidü, ner'cû rahmetek ve nahşâ azâbek, inne azâbeke bilkuffâri mülhik.","Allah'ım, senden yardım ve bağışlanma dileriz, doğru yolu senden isteriz. Sana inanır, sana tövbe eder, sana güveniriz. Her hayrı sana yakıştırır, sana şükreder ve nankörlük etmeyiz. Sana isyan edenlerden uzaklaşırız. Allah'ım, yalnız sana kulluk eder, senin için namaz kılar ve secde ederiz. Sana koşar ve hizmette bulunuruz. Rahmetini umar, azabından korkarız. Şüphesiz azabın kâfirlere ulaşır."],
+["Cenaze duası","Allâhümmağfir li hayyinâ ve meyyitinâ ve şâhidinâ ve gâibinâ ve sagîrinâ ve kebîrinâ ve zekerinâ ve üntânâ. Allâhümme men ahyeytehû minnâ fe ahyihî alel islâm, ve men teveffeytehû minnâ fe teveffehû alel îmân.","Allah'ım, dirimizi ve ölümüzü, hazır olanımızı ve olmayanımızı, küçüğümüzü ve büyüğümüzü, erkeğimizi ve kadınımızı bağışla. Bizden yaşattığını İslam üzere yaşat, öldürdüğünü iman üzere öldür."]]))+
+det("Namaz sonrası tesbihat",ol(["3 kere Estağfirullâh.","Allâhümme entesselâm ve minkesselâm, tebârekte yâ zel celâli vel ikrâm.","Âyetel Kürsî okunur.","33 kere Sübhânallâh, 33 kere Elhamdülillâh, 33 kere Allâhü ekber (Zikir sekmesini kullanabilirsin).","Lâ ilâhe illallâhü vahdehû lâ şerîke leh, lehül mülkü ve lehül hamdü ve hüve alâ külli şey'in kadîr.","Eller açılıp dua edilir."]))+
+det("Günlük dualar",dua([
+["Yemekten önce","Bismillâhi ve alâ bereketillâh.","Allah'ın adıyla ve Allah'ın bereketiyle."],
+["Yemekten sonra","Elhamdülillâhillezî et'amenâ ve sekânâ ve cealenâ müslimîn.","Bizi yediren, içiren ve müslüman kılan Allah'a hamdolsun."],
+["Evden çıkarken","Bismillâhi tevekkeltü alallâh, lâ havle ve lâ kuvvete illâ billâh.","Allah'ın adıyla, Allah'a dayandım. Güç ve kuvvet ancak Allah'tandır."],
+["Yatarken","Allâhümme bismike emûtü ve ahyâ.","Allah'ım, senin adınla ölür (uyur) ve dirilirim (uyanırım)."],
+["Uyanınca","Elhamdülillâhillezî ahyânâ ba'de mâ emâtenâ ve ileyhin nüşûr.","Bizi öldürdükten (uyuttuktan) sonra dirilten Allah'a hamdolsun. Dönüş O'nadır."],
+["Sıkıntıda","Hasbiyallâhü lâ ilâhe illâ hû, aleyhi tevekkeltü ve hüve rabbül arşil azîm.","Allah bana yeter, O'ndan başka ilah yoktur. O'na dayandım, O büyük arşın Rabbidir."]]))+
+det("Esmaül Hüsna (99 isim)",'<div class="grid">'+ESMA+'</div>');
+drawDiff();
+
+// Logo ve PWA (tek dosya: manifest ve simgeler çalışırken üretilir)
+const logo=(rx,sc)=>`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#23806d"/><stop offset="1" stop-color="#0b1f1c"/></linearGradient><linearGradient id="lh" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f0d58a"/><stop offset="1" stop-color="#c8952f"/></linearGradient><mask id="lm"><rect width="512" height="512" fill="#fff"/><circle cx="304" cy="236" r="106" fill="#000"/></mask></defs><rect width="512" height="512" rx="${rx}" fill="url(#lg)"/><g transform="translate(256 256) scale(${sc}) translate(-256 -256)"><circle cx="256" cy="256" r="176" fill="none" stroke="#f0d58a" stroke-opacity=".28" stroke-width="6"/><circle cx="256" cy="256" r="122" fill="url(#lh)" mask="url(#lm)"/><path d="M372 176l9 23 23 9-23 9-9 23-9-23-23-9 23-9z" fill="#f0d58a"/></g></svg>`;
+$("logo").innerHTML=logo(112,1);
+function pwa(){
+  const head=document.head,link=(rel,href,x)=>{const l=document.createElement("link");l.rel=rel;l.href=href;if(x)l.type=x;head.appendChild(l)};
+  link("icon","data:image/svg+xml;charset=utf-8,"+encodeURIComponent(logo(112,1)),"image/svg+xml");
+  if(location.protocol.indexOf("http")!==0)return;
+  const src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(logo(0,.8));
+  const mk=n=>new Promise(r=>{const i=new Image(),c=document.createElement("canvas");c.width=c.height=n;i.onload=()=>{try{c.getContext("2d").drawImage(i,0,0,n,n);r(c.toDataURL("image/png"))}catch(e){r(null)}};i.onerror=()=>r(null);i.src=src});
+  Promise.all([mk(192),mk(512)]).then(([a,b])=>{
+    if(!a||!b)return;
+    link("apple-touch-icon",a);
+    const m={name:"Ezan Vakti",short_name:"Ezan Vakti",lang:"tr",start_url:location.href.split("#")[0],display:"standalone",background_color:"#0f2a26",theme_color:"#0f2a26",icons:[{src:a,sizes:"192x192",type:"image/png",purpose:"any maskable"},{src:b,sizes:"512x512",type:"image/png",purpose:"any maskable"}]};
+    link("manifest",URL.createObjectURL(new Blob([JSON.stringify(m)],{type:"application/manifest+json"})));
+  }).catch(()=>{});
+}
+try{pwa()}catch(e){}
+// Sekmeler
+function show(t){document.querySelectorAll("main>section").forEach(x=>x.hidden=x.id!=="p-"+t);document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b.dataset.t===t));if(t==="kible")kdraw();if(t==="gunler")days();scrollTo(0,0)}
+document.querySelector("nav").onclick=e=>{const b=e.target.closest("button");if(b)show(b.dataset.t)};
+zdraw();
+const stand=matchMedia("(display-mode: standalone)").matches||navigator.standalone;
+const ios=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+let DP=null;
+if(!stand){
+  $("inst").hidden=false;
+  addEventListener("beforeinstallprompt",e=>{e.preventDefault();DP=e});
+  addEventListener("appinstalled",()=>{$("inst").hidden=true;$("instmsg").hidden=true});
+  $("inst").onclick=async()=>{
+    const m=$("instmsg");
+    if(DP){DP.prompt();try{await DP.userChoice}catch(e){}DP=null;return}
+    m.hidden=false;
+    m.textContent=ios?"Safari'de alttaki Paylaş simgesine dokun, sonra Ana Ekrana Ekle'yi seç.":location.protocol.indexOf("http")!==0?"Ana ekrana eklemek için sayfayı GitHub Pages gibi bir web adresinden aç.":"Tarayıcı menüsünden (üç nokta) Ana ekrana ekle veya Uygulamayı yükle'yi seç."};
+}
+if(!ls.get("ezan-dis",0))$("dis").hidden=false;
+$("dok").onclick=()=>{ls.set("ezan-dis",1);$("dis").hidden=true};
+$("dopen").onclick=()=>{$("dis").hidden=false};
+if("serviceWorker"in navigator&&location.protocol.indexOf("http")===0)navigator.serviceWorker.register("sw.js").catch(()=>{});
+syncSel();load();setInterval(tick,1000);
+</script>
+</body>
+</html>
